@@ -20,7 +20,14 @@ h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.02;margin:8px 0 12px}.hero p{c
 button{border:0;border-radius:13px;padding:12px 16px;background:var(--cyan);color:#092037;font-weight:800;font-size:.95rem;cursor:pointer}
 button.secondary{background:#2b4969;color:var(--ink);border:1px solid #466687}button:disabled{opacity:.5;cursor:not-allowed}
 input,textarea{width:100%;border-radius:12px;border:1px solid #47617e;background:#0e1c2e;color:var(--ink);padding:12px;font:inherit}
-textarea{min-height:95px;resize:vertical}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+textarea{min-height:125px;resize:vertical}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.timer-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;margin:16px 0;border:2px solid #4c789d;border-radius:18px;background:linear-gradient(120deg,#183653,#102238)}
+.timer-label{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#b6c7dc;font-weight:800}
+.timer-value{font-size:clamp(2.2rem,9vw,3.6rem);line-height:1;font-weight:950;letter-spacing:.03em;color:#fff;font-variant-numeric:tabular-nums}
+.timer-panel.running{border-color:var(--cyan);box-shadow:0 0 0 3px #67d5ff22}
+.timer-panel.finished{border-color:var(--red);background:linear-gradient(120deg,#512b3b,#291c2b)}
+.timer-panel.finished .timer-value{color:#ff9b9b}
+textarea:disabled{opacity:.72;background:#172536;color:#a9b8c9;cursor:not-allowed}
 .view{display:none;opacity:0;transform:translateY(8px)}.view.active{display:block;animation:viewIn .24s ease-out forwards}.back{margin-bottom:14px}
 @keyframes viewIn{to{opacity:1;transform:translateY(0)}}
 .modebar{max-width:980px;margin:8px auto 14px;padding:0 18px;display:flex;gap:8px;overflow-x:auto}
@@ -65,10 +72,11 @@ a{color:var(--cyan)}.hidden{display:none!important}
 <section id="improv" class="view">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
  <div class="card"><span class="pill">MÓDULO 02</span><h2>Improvisación espontánea</h2><p class="small">Elige un reto, inicia el temporizador y escribe tantas ideas diferentes como puedas. La app no juzga la creatividad: tú podrás revisar fluidez y variedad.</p>
- <div class="row"><button class="secondary" onclick="newPrompt()">Nuevo reto</button><span class="pill" id="timer">60 segundos</span></div>
+ <div class="row"><button class="secondary" onclick="newPrompt()">Nuevo reto</button><span class="pill">60 segundos por reto</span></div>
+ <div class="timer-panel" id="timerPanel" aria-live="polite"><div><div class="timer-label">Tiempo restante</div><div class="timer-value" id="timer">01:00</div></div><span class="pill" id="timerStatus">Listo para comenzar</span></div>
  <div class="stimulus ready" id="prompt">¿Qué usos alternativos podría tener una caja de cartón?</div>
  <textarea id="ideas" placeholder="Escribe una idea por línea..."></textarea>
- <div class="row" style="margin-top:12px"><button onclick="startTimer()">Iniciar 60 s</button><button class="secondary" onclick="saveImprov()">Guardar sesión</button></div>
+ <div class="row" style="margin-top:12px"><button id="startTimerBtn" onclick="startTimer()">Iniciar 60 s</button><button class="secondary" onclick="saveImprov()">Guardar sesión</button></div>
  <div id="improvFeedback" class="feedback">Consejo: busca variedad, no solo cantidad. Evita juzgar tus primeras ideas.</div>
  </div>
 </section>
@@ -123,9 +131,33 @@ const prompts=[
 'Piensa en cinco usos poco habituales para una hoja de papel.',
 'Describe una ciudad donde las personas se comunican sin hablar.'
 ];
-function newPrompt(){ $('prompt').textContent=prompts[Math.floor(Math.random()*prompts.length)];$('ideas').value='';$('improvFeedback').textContent='Nuevo reto listo. Intenta producir ideas variadas.';}
+function newPrompt(){
+ clearInterval(timerId);timerId=null;remaining=60;
+ $('prompt').textContent=prompts[Math.floor(Math.random()*prompts.length)];
+ $('ideas').value='';$('ideas').disabled=false;
+ $('timer').textContent='01:00';$('timerPanel').classList.remove('running','finished');
+ $('timerStatus').textContent='Listo para comenzar';$('startTimerBtn').disabled=false;
+ $('improvFeedback').textContent='Nuevo reto listo. Intenta producir ideas variadas.';
+}
 let remaining=60;
-function startTimer(){clearInterval(timerId);remaining=60;$('timer').textContent=remaining+' segundos';timerId=setInterval(()=>{remaining--;$('timer').textContent=remaining+' segundos';if(remaining<=0){clearInterval(timerId);$('timer').textContent='Tiempo terminado';$('improvFeedback').textContent='¡Fin! Revisa tus ideas y observa si pertenecen a categorías diferentes.';}},1000);}
+function formatTime(seconds){return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
+function finishImprovTimer(){
+ clearInterval(timerId);timerId=null;remaining=0;
+ $('timer').textContent='00:00';$('timerPanel').classList.remove('running');$('timerPanel').classList.add('finished');
+ $('timerStatus').textContent='Tiempo agotado';$('ideas').disabled=true;$('startTimerBtn').disabled=true;
+ $('improvFeedback').textContent='¡Tiempo terminado! Ya no puedes añadir ni modificar ideas. Puedes guardar tu sesión o iniciar un nuevo reto.';
+}
+function startTimer(){
+ if(timerId)return;
+ clearInterval(timerId);remaining=60;$('ideas').disabled=false;$('ideas').focus();
+ $('timer').textContent='01:00';$('timerPanel').classList.remove('finished');$('timerPanel').classList.add('running');
+ $('timerStatus').textContent='En marcha';$('startTimerBtn').disabled=true;
+ $('improvFeedback').textContent='¡Comienza! Escribe una idea por línea.';
+ timerId=setInterval(()=>{
+  remaining--; $('timer').textContent=formatTime(remaining);
+  if(remaining<=0)finishImprovTimer();
+ },1000);
+}
 function saveImprov(){let lines=$('ideas').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length){$('improvFeedback').textContent='Escribe al menos una idea antes de guardar.';return;}let d=load();d.improv.push({count:lines.length,ideas:lines,date:new Date().toISOString()});save(d);$('improvFeedback').textContent='Sesión guardada: '+lines.length+' ideas. ¡Buen trabajo!';}
 function renderStats(){let d=load(),a=d.reaction.map(x=>x.ms),best=a.length?Math.min(...a):null;$('statBest').textContent=best?best+' ms':'—';$('statAttempts').textContent=a.length;$('statCreative').textContent=d.improv.length;$('statIdeas').textContent=d.improv.reduce((s,x)=>s+x.count,0);$('history').textContent=d.reaction.length||d.improv.length?'Última actividad: '+new Date(Math.max(...[...d.reaction,...d.improv].map(x=>new Date(x.date).getTime()))).toLocaleString():'Todavía no hay sesiones guardadas.';}
 function exportData(){let blob=new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mental-flow-datos.json';a.click();URL.revokeObjectURL(url);}
