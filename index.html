@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#172b45">
+<meta name="description" content="Mental Flow: practica reacción visual, improvisación y adaptabilidad mental.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mental Flow">
 <title>Mental Flow</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{--bg:#0d1726;--panel:#172b45;--panel2:#203b5a;--ink:#f4f8ff;--muted:#b6c7dc;--cyan:#67d5ff;--yellow:#ffd166;--green:#65d69a;--red:#ff7777}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1c3857 0,#0d1726 52%);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -52,6 +59,9 @@ textarea:disabled{opacity:.72;background:#172536;color:#a9b8c9;cursor:not-allowe
 
 .stat{font-size:1.8rem;font-weight:900}.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#294966;color:#ccecff;font-size:.78rem}
 .feedback{padding:12px;border-radius:12px;background:#102238;color:var(--muted);margin-top:12px;min-height:44px}
+.install-box{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:13px 15px;border:1px solid #4b7192;border-radius:15px;background:#102238}
+.install-box strong{display:block;color:#fff;font-size:.95rem}.install-box p{margin:4px 0 0;color:var(--muted);font-size:.8rem;line-height:1.4}.install-box button{flex-shrink:0}
+@media(max-width:520px){.install-box{align-items:flex-start;flex-direction:column}.install-box button{width:100%}}
 footer{max-width:980px;margin:auto;padding:0 18px 28px;color:#91a6be;font-size:.78rem;line-height:1.5}
 a{color:var(--cyan)}.hidden{display:none!important}
 </style>
@@ -67,7 +77,9 @@ a{color:var(--cyan)}.hidden{display:none!important}
  <button class="modebtn" data-view="stats" onclick="show('stats')">📊 Progreso</button>
 </nav>
 <section id="home" class="view active">
- <div class="hero"><span class="pill">TU LABORATORIO MENTAL</span><h1>Entrena tu<br><span style="color:var(--cyan)">agilidad mental.</span></h1><p>Practica reacción visual, improvisación y adaptación a reglas cambiantes. Observa tus resultados y mejora con sesiones cortas y constantes.</p></div>
+ <div class="hero"><span class="pill">TU LABORATORIO MENTAL</span><h1>Entrena tu<br><span style="color:var(--cyan)">agilidad mental.</span></h1><p>Practica reacción visual, improvisación y adaptación a reglas cambiantes. Observa tus resultados y mejora con sesiones cortas y constantes.</p>
+  <div class="install-box" id="installBox"><div><strong>📲 Instala Mental Flow</strong><p id="installHelp">En Chrome, abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio».</p></div><button id="installBtn" class="secondary hidden" type="button">Instalar</button></div>
+ </div>
  <div class="grid">
   <article class="card"><div class="icon">⚡</div><h2>Reacción visual</h2><p class="small">Espera la señal verde y tócala lo más rápido que puedas. Se registran tiempo y anticipaciones.</p><button onclick="show('reaction')">Comenzar</button></article>
   <article class="card"><div class="icon">💡</div><h2>Improvisación</h2><p class="small">Genera asociaciones y soluciones nuevas frente a consignas inesperadas.</p><button onclick="show('improv')">Comenzar</button></article>
@@ -311,6 +323,24 @@ function resetFlex(){flexGame=null;$('flexRule').textContent='Clasifica por colo
 
 function renderStats(){let d=load(),a=d.reaction.map(x=>x.ms),best=a.length?Math.min(...a):null;$('statBest').textContent=best?best+' ms':'—';$('statAttempts').textContent=a.length;$('statCreative').textContent=d.improv.length;$('statIdeas').textContent=d.improv.reduce((s,x)=>s+x.count,0);$('statFlex').textContent=(d.flex||[]).length;$('history').textContent=d.reaction.length||d.improv.length||(d.flex||[]).length?'Última actividad: '+new Date(Math.max(...[...d.reaction,...d.improv,...(d.flex||[])].map(x=>new Date(x.date).getTime()))).toLocaleString():'Todavía no hay sesiones guardadas.';}
 function exportData(){let blob=new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mental-flow-datos.json';a.click();URL.revokeObjectURL(url);}
+// Instalación PWA: muestra el botón nativo cuando el navegador lo permite.
+let deferredInstallPrompt=null;
+const installBox=$('installBox'),installBtn=$('installBtn'),installHelp=$('installHelp');
+const isStandalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+if(isStandalone && installBox)installBox.classList.add('hidden');
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();deferredInstallPrompt=event;
+ if(installBtn)installBtn.classList.remove('hidden');
+ if(installHelp)installHelp.textContent='Puedes instalarla directamente en tu teléfono. Tus datos seguirán guardándose en este dispositivo.';
+});
+if(installBtn)installBtn.addEventListener('click',async()=>{
+ if(!deferredInstallPrompt)return;
+ deferredInstallPrompt.prompt();
+ const choice=await deferredInstallPrompt.userChoice;
+ if(choice&&choice.outcome==='accepted'&&installHelp)installHelp.textContent='Instalación aceptada. Busca Mental Flow en tu pantalla de inicio.';
+ deferredInstallPrompt=null;installBtn.classList.add('hidden');
+});
+window.addEventListener('appinstalled',()=>{if(installBox)installBox.classList.add('hidden');});
 updateBest();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
