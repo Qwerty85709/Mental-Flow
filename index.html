@@ -37,6 +37,19 @@ textarea:disabled{opacity:.72;background:#172536;color:#a9b8c9;cursor:not-allowe
 .stimulus{height:220px;border-radius:20px;background:#263e59;display:grid;place-items:center;margin:16px 0;border:1px solid #46617e;font-size:1.3rem;font-weight:800;text-align:center;padding:18px}
 .stimulus.ready{background:#203b5a}.stimulus.go{background:#1c9b68;color:white}.stimulus.false{background:#9b3443}
 .flex-stage{display:grid;place-items:center;min-height:180px;margin:14px 0;padding:18px;border:1px solid #46617e;border-radius:18px;background:#102238}.flex-shape{font-size:clamp(5rem,22vw,8rem);line-height:1.1}.answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.answer-btn{min-height:54px;font-size:1rem}.rule-box{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:#203b5a;margin:12px 0}.flex-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.flex-metrics>div{background:#102238;border-radius:12px;padding:10px 5px}.flex-metrics strong{display:block;font-size:1.3rem}
+
+.howto{margin:16px 0;padding:15px;border:1px solid #426383;border-radius:17px;background:linear-gradient(145deg,#1b3551,#12263d)}
+.howto-title{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:.95rem;font-weight:900;color:#eaf7ff}
+.howto-title .howto-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#294d6c;font-size:1.05rem}
+.howto-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.howto-step{min-width:0;padding:11px;border-radius:12px;background:#0e2034;border:1px solid #2e4c68}
+.howto-step .step-num{display:grid;place-items:center;width:25px;height:25px;margin-bottom:7px;border-radius:50%;background:var(--cyan);color:#092037;font-size:.8rem;font-weight:950}
+.howto-step strong{display:block;margin-bottom:4px;font-size:.88rem;color:#fff}
+.howto-step p{margin:0;color:#b6c7dc;font-size:.78rem;line-height:1.4}
+.howto-tip{margin-top:10px;padding:9px 11px;border-radius:10px;background:#263f59;color:#dcecff;font-size:.8rem;line-height:1.4}
+.howto-tip b{color:var(--yellow)}
+@media(max-width:600px){.howto{padding:12px}.howto-steps{grid-template-columns:1fr;gap:7px}.howto-step{display:grid;grid-template-columns:28px 1fr;column-gap:9px;align-items:start;padding:9px}.howto-step .step-num{grid-row:1 / span 2;margin:0}.howto-step strong{margin:1px 0 2px}.howto-step p{font-size:.8rem}}
+
 .stat{font-size:1.8rem;font-weight:900}.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#294966;color:#ccecff;font-size:.78rem}
 .feedback{padding:12px;border-radius:12px;background:#102238;color:var(--muted);margin-top:12px;min-height:44px}
 footer{max-width:980px;margin:auto;padding:0 18px 28px;color:#91a6be;font-size:.78rem;line-height:1.5}
@@ -65,7 +78,12 @@ a{color:var(--cyan)}.hidden{display:none!important}
 
 <section id="reaction" class="view">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
- <div class="card"><span class="pill">MÓDULO 01</span><h2>Reacción visual</h2><p class="small">Pulsa «Preparar». Espera a que el panel se vuelva verde y toca «¡AHORA!». No pulses antes.</p>
+ <div class="card"><span class="pill">MÓDULO 01</span><h2>Reacción visual</h2>
+ <div class="howto"><div class="howto-title"><span class="howto-icon">⚡</span>Cómo jugar</div><div class="howto-steps">
+  <div class="howto-step"><span class="step-num">1</span><strong>Prepárate</strong><p>Pulsa <b>Preparar</b> y mantén la atención en el panel.</p></div>
+  <div class="howto-step"><span class="step-num">2</span><strong>Espera el verde</strong><p>No pulses mientras aparece «Espera la señal…».</p></div>
+  <div class="howto-step"><span class="step-num">3</span><strong>¡Reacciona!</strong><p>Cuando el panel se vuelva verde, toca <b>¡AHORA!</b> lo más rápido que puedas.</p></div>
+ </div><div class="howto-tip"><b>Importante:</b> si pulsas antes de que aparezca el verde, cuenta como anticipación. Cada intento registra tu tiempo.</div></div>
  <div id="stimulus" class="stimulus ready">Cuando estés listo,<br>prepara la prueba.</div>
  <div class="row"><button id="startReaction" onclick="startReaction()">Preparar</button><button id="hitReaction" class="secondary" onclick="hitReaction()" disabled>¡AHORA!</button></div>
  <div id="reactionFeedback" class="feedback">Haz 5 intentos para familiarizarte y luego registra una serie de 10.</div>
@@ -74,7 +92,12 @@ a{color:var(--cyan)}.hidden{display:none!important}
 
 <section id="improv" class="view">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
- <div class="card"><span class="pill">MÓDULO 02</span><h2>Improvisación espontánea</h2><p class="small">Elige un reto, inicia el temporizador y escribe tantas ideas diferentes como puedas. La app no juzga la creatividad: tú podrás revisar fluidez y variedad.</p>
+ <div class="card"><span class="pill">MÓDULO 02</span><h2>Improvisación espontánea</h2>
+ <div class="howto"><div class="howto-title"><span class="howto-icon">💡</span>Cómo jugar</div><div class="howto-steps">
+  <div class="howto-step"><span class="step-num">1</span><strong>Lee el reto</strong><p>Piensa en la consigna. Usa <b>Nuevo reto</b> si quieres otra.</p></div>
+  <div class="howto-step"><span class="step-num">2</span><strong>Inicia el minuto</strong><p>Pulsa <b>Iniciar 60 s</b> y escribe tus ideas, una por línea.</p></div>
+  <div class="howto-step"><span class="step-num">3</span><strong>Guarda tu sesión</strong><p>Al terminar, pulsa <b>Guardar sesión</b> para registrar tus ideas.</p></div>
+ </div><div class="howto-tip"><b>Consejo:</b> busca ideas diferentes entre sí. Cuando el reloj llegue a 00:00, el campo se bloqueará hasta que elijas <b>Nuevo reto</b>.</div></div>
  <div class="row"><button class="secondary" onclick="newPrompt()">Nuevo reto</button><span class="pill">60 segundos por reto</span></div>
  <div class="timer-panel" id="timerPanel" aria-live="polite"><div><div class="timer-label">Tiempo restante</div><div class="timer-value" id="timer">01:00</div></div><span class="pill" id="timerStatus">Listo para comenzar</span></div>
  <div class="stimulus ready" id="prompt">¿Qué usos alternativos podría tener una caja de cartón?</div>
@@ -87,7 +110,11 @@ a{color:var(--cyan)}.hidden{display:none!important}
 <section id="flex" class="view">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
  <div class="card"><span class="pill">MÓDULO 03</span><h2>Cambio de reglas</h2>
- <p class="small">Observa la figura y responde según la regla indicada. La regla cambiará durante la partida, así que comprueba cuál está activa antes de responder.</p>
+ <div class="howto"><div class="howto-title"><span class="howto-icon">🔄</span>Cómo jugar</div><div class="howto-steps">
+  <div class="howto-step"><span class="step-num">1</span><strong>Mira la regla</strong><p>Lee el recuadro «Regla actual»: puede pedirte color o forma.</p></div>
+  <div class="howto-step"><span class="step-num">2</span><strong>Observa la figura</strong><p>Fíjate en su color y en su forma. Usa solo la característica que pide la regla.</p></div>
+  <div class="howto-step"><span class="step-num">3</span><strong>Elige una respuesta</strong><p>Toca el botón correcto. Continúa durante las 20 rondas.</p></div>
+ </div><div class="howto-tip"><b>Atención:</b> la regla cambia automáticamente durante la partida. Antes de cada respuesta, vuelve a mirar «Regla actual».</div></div>
  <div class="rule-box"><div><div class="timer-label">Regla actual</div><strong id="flexRule">Clasifica por color</strong></div><span class="pill" id="flexRound">Ronda 0 / 20</span></div>
  <div class="flex-stage"><div id="flexShape" class="flex-shape" aria-label="Figura de prueba">●</div></div>
  <div class="answer-grid" id="flexAnswers">
