@@ -129,11 +129,74 @@ const prompts=[
 'Inventa tres maneras diferentes de resolver un pequeño retraso en un viaje.',
 '¿Cómo convertirías una cuchara en el centro de una historia de aventuras?',
 'Piensa en cinco usos poco habituales para una hoja de papel.',
-'Describe una ciudad donde las personas se comunican sin hablar.'
+'Describe una ciudad donde las personas se comunican sin hablar.',
+'Un objeto cotidiano empieza a flotar cada vez que alguien miente. ¿Qué sucede después?',
+'Tienes que organizar una fiesta sin electricidad ni internet. ¿Cómo lo harías?',
+'Inventa un deporte nuevo que solo necesite dos objetos comunes.',
+'¿Cómo explicarías una película a alguien que no puede ver sus imágenes?',
+'Dos personas recuerdan de forma distinta el mismo día. Crea una explicación posible.',
+'Convierte una fila de espera en una experiencia entretenida sin molestar a nadie.',
+'Imagina que los mapas cambian según el estado de ánimo de quien los mira.',
+'Propón una solución para que una biblioteca resulte interesante para alguien que nunca lee.',
+'Crea un diálogo entre una ventana y una nube que discuten sobre el clima.',
+'¿Qué cambiarías de una escuela si las clases duraran solo diez minutos?',
+'Inventa una máquina que resuelva un problema pequeño pero muy frecuente.',
+'Cuenta una historia que comience con: «Nadie sabía quién había movido el banco».',
+'Un equipo debe construir una torre con materiales reciclados. ¿Qué estrategia usaría?',
+'¿De cuántas maneras distintas podrías avisar que llegas tarde sin usar palabras?',
+'Diseña una cafetería para personas que tienen gustos completamente opuestos.',
+'Imagina que puedes añadir una nueva regla al mundo durante un día. ¿Cuál eliges y qué consecuencias tendría?',
+'Explica cómo funciona una bicicleta como si fuera un sistema de personajes cooperando.',
+'Encuentra tres finales inesperados para una historia sobre una llave perdida.',
+'¿Cómo harías que un parque se pueda disfrutar también durante un día lluvioso?',
+'Inventa un objeto que combine dos herramientas que normalmente no tienen relación.',
+'Una ciudad se queda sin nombres para sus calles. Propón un sistema nuevo para identificarlas.',
+'Improvisa un anuncio convincente para vender algo que normalmente nadie querría comprar: una piedra lisa.',
+'¿Qué harías si durante una hora todos los sonidos llegaran con cinco segundos de retraso?',
+'Crea una conversación entre alguien del pasado y alguien del futuro que intercambian consejos.',
+'Piensa en formas de reutilizar una botella vacía sin convertirla en una maceta.',
+'Un restaurante debe crear un menú usando solo alimentos de un mismo color. ¿Cómo lo resolverías?',
+'¿Cómo diseñarías un juego para tres personas en el que nadie pueda quedar eliminado?',
+'Cuenta una historia en la que el personaje principal solo pueda hacer preguntas.',
+'Propón una manera de enseñar una habilidad sin dar instrucciones directas.',
+'Imagina que las sombras muestran lo que alguien hizo ayer. ¿Cómo cambiaría la vida cotidiana?',
+'¿Qué tres soluciones probarías si un ascensor deja de funcionar y necesitas organizar a muchas personas?',
+'Diseña una señal visual que permita orientar a alguien sin usar letras ni números.',
+'Un museo quiere exhibir cosas invisibles. ¿Qué podría mostrar y cómo?',
+'Inventa una tradición para celebrar el primer día de cada estación.',
+'¿Cómo convertirías una tarea aburrida en un reto cooperativo?',
+'Combina una bicicleta, un reloj y una planta en un invento con una función útil.',
+'Un personaje recibe una carta sin remitente que contiene solo un dibujo. ¿Qué podría significar?',
+'Explica qué es la música usando únicamente ejemplos de movimiento.',
+'Propón cinco maneras de aprovechar mejor un espacio muy pequeño.',
+'Imagina que puedes cambiar el tamaño de un objeto, pero no su peso. ¿Qué inventarías?',
+'Crea una historia en la que el problema se resuelva gracias a una idea aparentemente equivocada.',
+'¿Cómo organizarías una búsqueda del tesoro para personas que no pueden correr?',
+'Un robot entiende las palabras literalmente. Inventa una situación divertida y cómo la resolverías.',
+'Piensa en una forma original de dar la bienvenida a alguien nuevo en un grupo.',
+'¿Qué reglas tendría una ciudad donde nadie pudiera comprar cosas durante un día?',
+'Inventa tres usos para una caja de zapatos que no impliquen guardar objetos dentro.',
+'Describe un lugar usando sonidos, texturas y temperaturas, sin mencionar su nombre.',
+'¿Cómo resolverías un desacuerdo entre dos equipos que necesitan compartir el mismo espacio?',
+'Imagina que cada persona puede guardar un recuerdo en un objeto. ¿Qué objeto elegirías para una historia y por qué?',
+'Convierte un error pequeño en el inicio de una aventura.',
+'Propón una forma de reducir el desperdicio de agua en un edificio sin instalar tecnología nueva.',
+'Inventa una competencia donde gane quien encuentre la solución más sencilla, no la más rápida.',
+'¿Cómo sería una tienda en la que no se vendieran productos, sino experiencias?'
 ];
+let recentPrompts=[];
+try{recentPrompts=JSON.parse(localStorage.getItem('mf_recent_prompts')||'[]');if(!Array.isArray(recentPrompts))recentPrompts=[];}catch(e){recentPrompts=[];}
+function pickPrompt(){
+ let available=prompts.filter(p=>!recentPrompts.includes(p));
+ if(!available.length){recentPrompts=[];available=prompts.slice();}
+ const chosen=available[Math.floor(Math.random()*available.length)];
+ recentPrompts.push(chosen);recentPrompts=recentPrompts.slice(-12);
+ try{localStorage.setItem('mf_recent_prompts',JSON.stringify(recentPrompts));}catch(e){}
+ return chosen;
+}
 function newPrompt(){
  clearInterval(timerId);timerId=null;remaining=60;
- $('prompt').textContent=prompts[Math.floor(Math.random()*prompts.length)];
+ $('prompt').textContent=pickPrompt();
  $('ideas').value='';$('ideas').disabled=false;
  $('timer').textContent='01:00';$('timerPanel').classList.remove('running','finished');
  $('timerStatus').textContent='Listo para comenzar';$('startTimerBtn').disabled=false;
