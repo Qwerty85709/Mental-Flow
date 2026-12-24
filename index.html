@@ -78,7 +78,7 @@ a{color:var(--cyan)}.hidden{display:none!important}
 </nav>
 <section id="home" class="view active">
  <div class="hero"><span class="pill">TU LABORATORIO MENTAL</span><h1>Entrena tu<br><span style="color:var(--cyan)">agilidad mental.</span></h1><p>Practica reacción visual, improvisación y adaptación a reglas cambiantes. Observa tus resultados y mejora con sesiones cortas y constantes.</p>
-  <div class="install-box" id="installBox"><div><strong>📲 Instala Mental Flow</strong><p id="installHelp">En Chrome, abre el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio».</p></div><button id="installBtn" class="secondary hidden" type="button">Instalar</button></div>
+  <div class="install-box" id="installBox"><div><strong>📲 Instala Mental Flow</strong><p id="installHelp">Instala la aplicación o consulta los pasos si Chrome no ofrece la instalación automática.</p></div><button id="installBtn" class="secondary" type="button">Ver cómo instalar</button></div>
  </div>
  <div class="grid">
   <article class="card"><div class="icon">⚡</div><h2>Reacción visual</h2><p class="small">Espera la señal verde y tócala lo más rápido que puedas. Se registran tiempo y anticipaciones.</p><button onclick="show('reaction')">Comenzar</button></article>
@@ -323,24 +323,53 @@ function resetFlex(){flexGame=null;$('flexRule').textContent='Clasifica por colo
 
 function renderStats(){let d=load(),a=d.reaction.map(x=>x.ms),best=a.length?Math.min(...a):null;$('statBest').textContent=best?best+' ms':'—';$('statAttempts').textContent=a.length;$('statCreative').textContent=d.improv.length;$('statIdeas').textContent=d.improv.reduce((s,x)=>s+x.count,0);$('statFlex').textContent=(d.flex||[]).length;$('history').textContent=d.reaction.length||d.improv.length||(d.flex||[]).length?'Última actividad: '+new Date(Math.max(...[...d.reaction,...d.improv,...(d.flex||[])].map(x=>new Date(x.date).getTime()))).toLocaleString():'Todavía no hay sesiones guardadas.';}
 function exportData(){let blob=new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mental-flow-datos.json';a.click();URL.revokeObjectURL(url);}
-// Instalación PWA: muestra el botón nativo cuando el navegador lo permite.
+// Instalación PWA: botón permanente con alternativa manual.
 let deferredInstallPrompt=null;
 const installBox=$('installBox'),installBtn=$('installBtn'),installHelp=$('installHelp');
 const isStandalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+
+function showInstallHelp(){
+ let old=$('installGuide'); if(old)old.remove();
+ const guide=document.createElement('div');
+ guide.id='installGuide';
+ guide.style.cssText='position:fixed;inset:0;z-index:9999;background:#07111ddd;display:flex;align-items:center;justify-content:center;padding:18px';
+ guide.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="installGuideTitle" style="width:min(100%,440px);max-height:90vh;overflow:auto;background:#172b45;color:#f4f8ff;border:1px solid #4b7192;border-radius:18px;padding:22px;box-shadow:0 18px 60px #0009">
+ <h2 id="installGuideTitle" style="margin-top:0">📲 Instalar Mental Flow</h2>
+ <p style="color:#b6c7dc">Chrome no ha ofrecido la instalación automática. Puedes probar la opción manual:</p>
+ <ol style="padding-left:22px;line-height:1.65">
+ <li>Confirma que abriste esta página en Google Chrome, no en una pestaña de otra aplicación.</li>
+ <li>Abre el menú de Chrome (⋮) y busca <b>«Añadir a pantalla principal»</b> o <b>«Instalar aplicación»</b>.</li>
+ <li>Si aparece, selecciónala y confirma.</li>
+ </ol>
+ <div style="background:#102238;border-radius:12px;padding:12px;color:#b6c7dc;font-size:.9rem;line-height:1.5">
+ <b style="color:#fff">¿Tampoco aparece?</b><br>
+ Actualiza Mental Flow desde GitHub Pages y vuelve a abrirla con Internet. La instalación automática depende de que Chrome reconozca el manifiesto y el service worker. Este botón no puede forzar una instalación que el navegador no autoriza.
+ </div>
+ <button id="closeInstallGuide" type="button" style="margin-top:16px;width:100%">Entendido</button>
+ </section>`;
+ document.body.appendChild(guide);
+ $('closeInstallGuide').addEventListener('click',()=>guide.remove());
+ guide.addEventListener('click',e=>{if(e.target===guide)guide.remove();});
+}
 if(isStandalone && installBox)installBox.classList.add('hidden');
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();deferredInstallPrompt=event;
- if(installBtn)installBtn.classList.remove('hidden');
- if(installHelp)installHelp.textContent='Puedes instalarla directamente en tu teléfono. Tus datos seguirán guardándose en este dispositivo.';
+ if(installBtn){installBtn.textContent='Instalar ahora';installBtn.classList.remove('hidden');}
+ if(installHelp)installHelp.textContent='Pulsa para instalar Mental Flow directamente.';
 });
 if(installBtn)installBtn.addEventListener('click',async()=>{
- if(!deferredInstallPrompt)return;
+ if(!deferredInstallPrompt){showInstallHelp();return;}
  deferredInstallPrompt.prompt();
  const choice=await deferredInstallPrompt.userChoice;
- if(choice&&choice.outcome==='accepted'&&installHelp)installHelp.textContent='Instalación aceptada. Busca Mental Flow en tu pantalla de inicio.';
- deferredInstallPrompt=null;installBtn.classList.add('hidden');
+ if(choice&&choice.outcome==='accepted'){
+  if(installHelp)installHelp.textContent='Instalación aceptada. Busca Mental Flow en tu pantalla de inicio.';
+  installBtn.textContent='Instalar solicitada';
+ }
+ deferredInstallPrompt=null;
 });
-window.addEventListener('appinstalled',()=>{if(installBox)installBox.classList.add('hidden');});
+window.addEventListener('appinstalled',()=>{
+ if(installBox)installBox.classList.add('hidden');
+});
 updateBest();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
