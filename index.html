@@ -36,6 +36,7 @@ textarea:disabled{opacity:.72;background:#172536;color:#a9b8c9;cursor:not-allowe
 .view{will-change:opacity,transform}
 .stimulus{height:220px;border-radius:20px;background:#263e59;display:grid;place-items:center;margin:16px 0;border:1px solid #46617e;font-size:1.3rem;font-weight:800;text-align:center;padding:18px}
 .stimulus.ready{background:#203b5a}.stimulus.go{background:#1c9b68;color:white}.stimulus.false{background:#9b3443}
+.flex-stage{display:grid;place-items:center;min-height:180px;margin:14px 0;padding:18px;border:1px solid #46617e;border-radius:18px;background:#102238}.flex-shape{font-size:clamp(5rem,22vw,8rem);line-height:1.1}.answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.answer-btn{min-height:54px;font-size:1rem}.rule-box{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:#203b5a;margin:12px 0}.flex-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.flex-metrics>div{background:#102238;border-radius:12px;padding:10px 5px}.flex-metrics strong{display:block;font-size:1.3rem}
 .stat{font-size:1.8rem;font-weight:900}.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#294966;color:#ccecff;font-size:.78rem}
 .feedback{padding:12px;border-radius:12px;background:#102238;color:var(--muted);margin-top:12px;min-height:44px}
 footer{max-width:980px;margin:auto;padding:0 18px 28px;color:#91a6be;font-size:.78rem;line-height:1.5}
@@ -43,19 +44,21 @@ a{color:var(--cyan)}.hidden{display:none!important}
 </style>
 </head>
 <body>
-<header><div><div class="brand">MENTAL <span>FLOW</span></div><div class="tag">Piensa · Reacciona · Improvisa</div></div><span class="pill">PROTOTIPO 0.1</span></header>
+<header><div><div class="brand">MENTAL <span>FLOW</span></div><div class="tag">Piensa · Reacciona · Improvisa</div></div><span class="pill">v0.2</span></header>
 <main>
 <nav class="modebar" aria-label="Navegación principal">
  <button class="modebtn active" data-view="home" onclick="show('home')">⌂ Inicio</button>
  <button class="modebtn" data-view="reaction" onclick="show('reaction')">⚡ Reacción</button>
  <button class="modebtn" data-view="improv" onclick="show('improv')">💡 Improvisación</button>
+ <button class="modebtn" data-view="flex" onclick="show('flex')">🔄 Adaptabilidad</button>
  <button class="modebtn" data-view="stats" onclick="show('stats')">📊 Progreso</button>
 </nav>
 <section id="home" class="view active">
- <div class="hero"><span class="pill">TU LABORATORIO MENTAL</span><h1>Entrena tu<br><span style="color:var(--cyan)">agilidad mental.</span></h1><p>Practica reacción visual, asociación de ideas e improvisación. Observa tus resultados y mejora con sesiones cortas y constantes.</p><div class="row"><button onclick="show('reaction')">Entrenar reacción</button><button class="secondary" onclick="show('improv')">Entrenar improvisación</button></div></div>
+ <div class="hero"><span class="pill">TU LABORATORIO MENTAL</span><h1>Entrena tu<br><span style="color:var(--cyan)">agilidad mental.</span></h1><p>Practica reacción visual, improvisación y adaptación a reglas cambiantes. Observa tus resultados y mejora con sesiones cortas y constantes.</p></div>
  <div class="grid">
   <article class="card"><div class="icon">⚡</div><h2>Reacción visual</h2><p class="small">Espera la señal verde y tócala lo más rápido que puedas. Se registran tiempo y anticipaciones.</p><button onclick="show('reaction')">Comenzar</button></article>
   <article class="card"><div class="icon">💡</div><h2>Improvisación</h2><p class="small">Genera asociaciones y soluciones nuevas frente a consignas inesperadas.</p><button onclick="show('improv')">Comenzar</button></article>
+  <article class="card"><div class="icon">🔄</div><h2>Cambio de reglas</h2><p class="small">Clasifica figuras por color o forma y adapta tu respuesta cuando cambia la regla.</p><button onclick="show('flex')">Comenzar</button></article>
   <article class="card"><div class="icon">📊</div><h2>Tu progreso</h2><p class="small">Consulta tus sesiones guardadas en este dispositivo.</p><button class="secondary" onclick="show('stats')">Ver estadísticas</button></article>
  </div>
 </section>
@@ -81,6 +84,22 @@ a{color:var(--cyan)}.hidden{display:none!important}
  </div>
 </section>
 
+<section id="flex" class="view">
+ <button class="secondary back" onclick="show('home')">← Inicio</button>
+ <div class="card"><span class="pill">MÓDULO 03</span><h2>Cambio de reglas</h2>
+ <p class="small">Observa la figura y responde según la regla indicada. La regla cambiará durante la partida, así que comprueba cuál está activa antes de responder.</p>
+ <div class="rule-box"><div><div class="timer-label">Regla actual</div><strong id="flexRule">Clasifica por color</strong></div><span class="pill" id="flexRound">Ronda 0 / 20</span></div>
+ <div class="flex-stage"><div id="flexShape" class="flex-shape" aria-label="Figura de prueba">●</div></div>
+ <div class="answer-grid" id="flexAnswers">
+  <button class="answer-btn" onclick="answerFlex(0)">Rojo</button><button class="answer-btn" onclick="answerFlex(1)">Azul</button>
+  <button class="answer-btn" onclick="answerFlex(2)">Amarillo</button><button class="answer-btn" onclick="answerFlex(3)">Verde</button>
+ </div>
+ <div class="flex-metrics" style="margin-top:14px"><div><span class="small">Aciertos</span><strong id="flexCorrect">0</strong></div><div><span class="small">Errores</span><strong id="flexErrors">0</strong></div><div><span class="small">Precisión</span><strong id="flexAccuracy">—</strong></div></div>
+ <div id="flexFeedback" class="feedback">Pulsa «Comenzar» para iniciar 20 rondas.</div>
+ <div class="row" style="margin-top:12px"><button id="flexStart" onclick="startFlex()">Comenzar</button><button class="secondary" onclick="resetFlex()">Reiniciar</button></div>
+ </div>
+</section>
+
 <section id="stats" class="view">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
  <div class="card"><span class="pill">TU HISTORIAL</span><h2>Progreso registrado</h2>
@@ -89,6 +108,7 @@ a{color:var(--cyan)}.hidden{display:none!important}
   <div><div class="small">Intentos válidos</div><div class="stat" id="statAttempts">0</div></div>
   <div><div class="small">Sesiones creativas</div><div class="stat" id="statCreative">0</div></div>
   <div><div class="small">Ideas guardadas</div><div class="stat" id="statIdeas">0</div></div>
+  <div><div class="small">Partidas de adaptabilidad</div><div class="stat" id="statFlex">0</div></div>
  </div><div id="history" class="feedback">Todavía no hay sesiones guardadas.</div>
  <button class="secondary" style="margin-top:12px" onclick="exportData()">Exportar mis datos</button>
  </div>
@@ -107,7 +127,7 @@ function show(id){
  if(id==='stats')renderStats();
  window.scrollTo({top:0,behavior:'smooth'});
 }
-const load=()=>JSON.parse(localStorage.getItem('mf_data')||'{"reaction":[],"improv":[]}');
+const load=()=>{let d=JSON.parse(localStorage.getItem('mf_data')||'{"reaction":[],"improv":[]}');if(!Array.isArray(d.flex))d.flex=[];return d;};
 const save=d=>localStorage.setItem('mf_data',JSON.stringify(d));
 let phase='idle',timerId=null,goAt=0,delayId=null,lastReaction=null;
 function startReaction(){
@@ -222,7 +242,47 @@ function startTimer(){
  },1000);
 }
 function saveImprov(){let lines=$('ideas').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length){$('improvFeedback').textContent='Escribe al menos una idea antes de guardar.';return;}let d=load();d.improv.push({count:lines.length,ideas:lines,date:new Date().toISOString()});save(d);$('improvFeedback').textContent='Sesión guardada: '+lines.length+' ideas. ¡Buen trabajo!';}
-function renderStats(){let d=load(),a=d.reaction.map(x=>x.ms),best=a.length?Math.min(...a):null;$('statBest').textContent=best?best+' ms':'—';$('statAttempts').textContent=a.length;$('statCreative').textContent=d.improv.length;$('statIdeas').textContent=d.improv.reduce((s,x)=>s+x.count,0);$('history').textContent=d.reaction.length||d.improv.length?'Última actividad: '+new Date(Math.max(...[...d.reaction,...d.improv].map(x=>new Date(x.date).getTime()))).toLocaleString():'Todavía no hay sesiones guardadas.';}
+
+const flexColors=[{name:'Rojo',hex:'#ff626b'},{name:'Azul',hex:'#5aaeff'},{name:'Amarillo',hex:'#ffd166'},{name:'Verde',hex:'#65d69a'}];
+const flexShapes=[{name:'Círculo',glyph:'●'},{name:'Cuadrado',glyph:'■'},{name:'Triángulo',glyph:'▲'},{name:'Estrella',glyph:'★'}];
+let flexGame=null;
+function startFlex(){
+ flexGame={round:0,correct:0,errors:0,total:20,rule:'color',nextChange:5,startedAt:0,questionAt:0,active:false,shape:null,color:null};
+ $('flexCorrect').textContent='0';$('flexErrors').textContent='0';$('flexAccuracy').textContent='—';$('flexStart').disabled=true;$('flexStart').textContent='Partida en curso';
+ nextFlexQuestion();
+}
+function nextFlexQuestion(){
+ if(!flexGame)return;
+ if(flexGame.round>=flexGame.total){finishFlex();return;}
+ if(flexGame.round>0 && flexGame.round===flexGame.nextChange){flexGame.rule=flexGame.rule==='color'?'shape':'color';flexGame.nextChange+=3+Math.floor(Math.random()*3);$('flexFeedback').textContent='¡Cambio de regla! Ahora clasifica por '+(flexGame.rule==='color'?'color.':'forma.');}
+ flexGame.round++;
+ flexGame.color=Math.floor(Math.random()*flexColors.length);flexGame.shape=Math.floor(Math.random()*flexShapes.length);flexGame.active=true;flexGame.questionAt=performance.now();
+ $('flexRule').textContent=flexGame.rule==='color'?'Clasifica por color':'Clasifica por forma';
+ $('flexRound').textContent='Ronda '+flexGame.round+' / '+flexGame.total;
+ const shape=flexShapes[flexGame.shape];$('flexShape').textContent=shape.glyph;$('flexShape').style.color=flexColors[flexGame.color].hex;
+ const choices=flexGame.rule==='color'?flexColors:flexShapes;
+ $('flexAnswers').innerHTML=choices.map((item,i)=>'<button class="answer-btn" onclick="answerFlex('+i+')">'+item.name+'</button>').join('');
+ $('flexAccuracy').textContent=flexGame.round===1?'—':Math.round(flexGame.correct/(flexGame.round-1)*100)+'%';
+}
+function answerFlex(choice){
+ if(!flexGame||!flexGame.active)return;
+ flexGame.active=false;
+ const correct=flexGame.rule==='color'?flexGame.color:flexGame.shape;
+ if(choice===correct){flexGame.correct++;$('flexFeedback').textContent='¡Correcto! Mantén la atención en la regla actual.';}
+ else{flexGame.errors++;$('flexFeedback').textContent='No era esa. Revisa la regla y continúa.';}
+ $('flexCorrect').textContent=flexGame.correct;$('flexErrors').textContent=flexGame.errors;$('flexAccuracy').textContent=Math.round(flexGame.correct/flexGame.round*100)+'%';
+ $('flexAnswers').querySelectorAll('button').forEach(b=>b.disabled=true);
+ setTimeout(()=>nextFlexQuestion(),420);
+}
+function finishFlex(){
+ flexGame.active=false;const accuracy=Math.round(flexGame.correct/flexGame.total*100);
+ let d=load();d.flex.push({correct:flexGame.correct,errors:flexGame.errors,total:flexGame.total,accuracy,date:new Date().toISOString()});save(d);
+ $('flexRound').textContent='Partida completada';$('flexRule').textContent='¡Buen trabajo!';$('flexShape').textContent='✓';$('flexShape').style.color='#65d69a';$('flexAnswers').innerHTML='';
+ $('flexFeedback').textContent='Resultado: '+flexGame.correct+' de '+flexGame.total+' aciertos ('+accuracy+'% de precisión). La regla cambió varias veces durante la partida.';$('flexStart').disabled=false;$('flexStart').textContent='Jugar otra vez';
+}
+function resetFlex(){flexGame=null;$('flexRule').textContent='Clasifica por color';$('flexRound').textContent='Ronda 0 / 20';$('flexShape').textContent='●';$('flexShape').style.color='#5aaeff';$('flexAnswers').innerHTML='<button class="answer-btn" onclick="answerFlex(0)">Rojo</button><button class="answer-btn" onclick="answerFlex(1)">Azul</button><button class="answer-btn" onclick="answerFlex(2)">Amarillo</button><button class="answer-btn" onclick="answerFlex(3)">Verde</button>';$('flexCorrect').textContent='0';$('flexErrors').textContent='0';$('flexAccuracy').textContent='—';$('flexFeedback').textContent='Pulsa «Comenzar» para iniciar 20 rondas.';$('flexStart').disabled=false;$('flexStart').textContent='Comenzar';}
+
+function renderStats(){let d=load(),a=d.reaction.map(x=>x.ms),best=a.length?Math.min(...a):null;$('statBest').textContent=best?best+' ms':'—';$('statAttempts').textContent=a.length;$('statCreative').textContent=d.improv.length;$('statIdeas').textContent=d.improv.reduce((s,x)=>s+x.count,0);$('statFlex').textContent=(d.flex||[]).length;$('history').textContent=d.reaction.length||d.improv.length||(d.flex||[]).length?'Última actividad: '+new Date(Math.max(...[...d.reaction,...d.improv,...(d.flex||[])].map(x=>new Date(x.date).getTime()))).toLocaleString():'Todavía no hay sesiones guardadas.';}
 function exportData(){let blob=new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mental-flow-datos.json';a.click();URL.revokeObjectURL(url);}
 updateBest();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
