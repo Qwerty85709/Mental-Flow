@@ -64,6 +64,14 @@ textarea:disabled{opacity:.72;background:#172536;color:#a9b8c9;cursor:not-allowe
 @media(max-width:520px){.install-box{align-items:flex-start;flex-direction:column}.install-box button{width:100%}}
 footer{max-width:980px;margin:auto;padding:0 18px 28px;color:#91a6be;font-size:.78rem;line-height:1.5}
 a{color:var(--cyan)}.hidden{display:none!important}
+
+.game-setup{margin-top:12px}
+.game-play{display:none}
+.game-screen.started .game-setup{display:none}
+.game-screen.started .game-play{display:block;animation:setupFade .28s ease-out both}
+.setup-start{width:100%;min-height:58px;margin-top:14px;font-size:1.12rem;letter-spacing:.02em;box-shadow:0 8px 24px #67d5ff26}
+@keyframes setupFade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
 /* Modo inmersivo: el minijuego se expande al ocupar la pantalla. */
 body.game-focus{overflow:hidden}
 body.game-focus>header,body.game-focus .modebar,body.game-focus>footer{display:none}
@@ -78,7 +86,7 @@ body.game-focus .view.game-screen.active>.back{position:sticky;top:0;z-index:2;m
 </style>
 </head>
 <body>
-<header><div><div class="brand">MENTAL <span>FLOW</span></div><div class="tag">Piensa · Reacciona · Improvisa</div></div><span class="pill">v0.6</span></header>
+<header><div><div class="brand">MENTAL <span>FLOW</span></div><div class="tag">Piensa · Reacciona · Improvisa</div></div><span class="pill">v0.7</span></header>
 <main>
 <nav class="modebar" aria-label="Navegación principal">
  <button class="modebtn active" data-view="home" onclick="show('home')">⌂ Inicio</button>
@@ -102,43 +110,50 @@ body.game-focus .view.game-screen.active>.back{position:sticky;top:0;z-index:2;m
 <section id="reaction" class="view game-screen">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
  <div class="card"><span class="pill">MÓDULO 01</span><h2>Reacción visual</h2>
- <div class="howto"><div class="howto-title"><span class="howto-icon">⚡</span>Cómo jugar</div><div class="howto-steps">
+ <div class="game-setup" id="reactionSetup"><div class="howto"><div class="howto-title"><span class="howto-icon">⚡</span>Cómo jugar</div><div class="howto-steps">
   <div class="howto-step"><span class="step-num">1</span><strong>Prepárate</strong><p>Pulsa <b>Preparar</b> y mantén la atención en el panel.</p></div>
   <div class="howto-step"><span class="step-num">2</span><strong>Espera el verde</strong><p>No pulses mientras aparece «Espera la señal…».</p></div>
   <div class="howto-step"><span class="step-num">3</span><strong>¡Reacciona!</strong><p>Cuando el panel se vuelva verde, toca <b>¡AHORA!</b> lo más rápido que puedas.</p></div>
  </div><div class="howto-tip"><b>Importante:</b> si pulsas antes de que aparezca el verde, cuenta como anticipación. Cada intento registra tu tiempo.</div></div>
+ <button class="setup-start" onclick="beginReaction()">Comenzar</button></div>
+ <div class="game-play" id="reactionPlay">
  <div id="stimulus" class="stimulus ready">Cuando estés listo,<br>prepara la prueba.</div>
  <div class="row"><button id="startReaction" onclick="startReaction()">Preparar</button><button id="hitReaction" class="secondary" onclick="hitReaction()" disabled>¡AHORA!</button></div>
  <div id="reactionFeedback" class="feedback">Haz 5 intentos para familiarizarte y luego registra una serie de 10.</div>
- <p class="small">Último tiempo: <strong id="lastTime">—</strong> · Mejor tiempo: <strong id="bestTime">—</strong></p></div>
+ <p class="small">Último tiempo: <strong id="lastTime">—</strong> · Mejor tiempo: <strong id="bestTime">—</strong></p></div></div>
 </section>
 
 <section id="improv" class="view game-screen">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
  <div class="card"><span class="pill">MÓDULO 02</span><h2>Improvisación espontánea</h2>
- <div class="howto"><div class="howto-title"><span class="howto-icon">💡</span>Cómo jugar</div><div class="howto-steps">
+ <div class="game-setup" id="improvSetup"><div class="howto"><div class="howto-title"><span class="howto-icon">💡</span>Cómo jugar</div><div class="howto-steps">
   <div class="howto-step"><span class="step-num">1</span><strong>Lee el reto</strong><p>Piensa en la consigna. Usa <b>Nuevo reto</b> si quieres otra.</p></div>
   <div class="howto-step"><span class="step-num">2</span><strong>Inicia el minuto</strong><p>Pulsa <b>Iniciar 60 s</b> y escribe tus ideas, una por línea.</p></div>
   <div class="howto-step"><span class="step-num">3</span><strong>Guarda tu sesión</strong><p>Al terminar, pulsa <b>Guardar sesión</b> para registrar tus ideas.</p></div>
  </div><div class="howto-tip"><b>Consejo:</b> busca ideas diferentes entre sí. Cuando el reloj llegue a 00:00, el campo se bloqueará hasta que elijas <b>Nuevo reto</b>.</div></div>
+ <p class="small">Cada sesión dura 60 segundos. Al comenzar aparecerá un reto y el temporizador iniciará.</p>
+ <button class="setup-start" onclick="beginImprov()">Comenzar</button></div>
+ <div class="game-play" id="improvPlay">
  <div class="row"><button class="secondary" onclick="newPrompt()">Nuevo reto</button><span class="pill">60 segundos por reto</span></div>
  <div class="timer-panel" id="timerPanel" aria-live="polite"><div><div class="timer-label">Tiempo restante</div><div class="timer-value" id="timer">01:00</div></div><span class="pill" id="timerStatus">Listo para comenzar</span></div>
  <div class="stimulus ready" id="prompt">¿Qué usos alternativos podría tener una caja de cartón?</div>
  <textarea id="ideas" placeholder="Escribe una idea por línea..."></textarea>
  <div class="row" style="margin-top:12px"><button id="startTimerBtn" onclick="startTimer()">Iniciar 60 s</button><button class="secondary" onclick="saveImprov()">Guardar sesión</button></div>
  <div id="improvFeedback" class="feedback">Consejo: busca variedad, no solo cantidad. Evita juzgar tus primeras ideas.</div>
- </div>
+ </div></div>
 </section>
 
 <section id="flex" class="view game-screen">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
  <div class="card"><span class="pill">MÓDULO 03</span><h2>Cambio de reglas</h2>
- <div class="howto"><div class="howto-title"><span class="howto-icon">🔄</span>Cómo jugar</div><div class="howto-steps">
+ <div class="game-setup" id="flexSetup"><div class="howto"><div class="howto-title"><span class="howto-icon">🔄</span>Cómo jugar</div><div class="howto-steps">
   <div class="howto-step"><span class="step-num">1</span><strong>Mira la regla</strong><p>Lee el recuadro «Regla actual»: puede pedirte color o forma.</p></div>
   <div class="howto-step"><span class="step-num">2</span><strong>Observa la figura</strong><p>Fíjate en su color y en su forma. Usa solo la característica que pide la regla.</p></div>
   <div class="howto-step"><span class="step-num">3</span><strong>Elige una respuesta</strong><p>Toca la respuesta correcta. El nivel elegido determina cuántas rondas jugarás.</p></div>
  </div><div class="howto-tip"><b>Atención:</b> la regla cambia automáticamente durante la partida. Antes de cada respuesta, vuelve a mirar «Regla actual».</div></div>
  <div class="rule-box"><div><div class="timer-label">Dificultad</div><strong>Elige tu nivel</strong></div><select id="flexLevel" aria-label="Nivel de dificultad" style="max-width:190px"><option value="easy">Fácil · 15 rondas</option><option value="normal" selected>Normal · 20 rondas</option><option value="hard">Difícil · 25 rondas</option></select></div>
+ <button class="setup-start" onclick="beginFlex()">Comenzar</button></div>
+ <div class="game-play" id="flexPlay">
  <div class="rule-box"><div><div class="timer-label">Regla actual</div><strong id="flexRule">Clasifica por color</strong></div><span class="pill" id="flexRound">Ronda 0 / 20</span></div>
  <div class="flex-stage"><div id="flexShape" class="flex-shape" aria-label="Figura de prueba">●</div></div>
  <div class="answer-grid" id="flexAnswers">
@@ -147,8 +162,8 @@ body.game-focus .view.game-screen.active>.back{position:sticky;top:0;z-index:2;m
  </div>
  <div class="flex-metrics" style="margin-top:14px"><div><span class="small">Aciertos</span><strong id="flexCorrect">0</strong></div><div><span class="small">Errores</span><strong id="flexErrors">0</strong></div><div><span class="small">Precisión</span><strong id="flexAccuracy">—</strong></div><div><span class="small">Reacción media</span><strong id="flexReaction">—</strong></div></div>
  <div id="flexFeedback" class="feedback">Elige dificultad y pulsa «Comenzar». Se medirá el tiempo de cada respuesta.</div>
- <div class="row" style="margin-top:12px"><button id="flexStart" onclick="startFlex()">Comenzar</button><button class="secondary" onclick="resetFlex()">Reiniciar</button></div>
- </div>
+ <div class="row" style="margin-top:12px"><button id="flexStart" onclick="startFlex()">Jugar otra vez</button><button class="secondary" onclick="resetFlex()">Reiniciar</button></div>
+ </div></div>
 </section>
 
 <section id="stats" class="view">
@@ -171,8 +186,11 @@ const $=id=>document.getElementById(id);
 function show(id){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
  const target=$(id);
- // La expansión ocurre al iniciar la actividad, no al abrir sus instrucciones.
+ // Si se abandona improvisación, se pausa el reloj de esa sesión.
+ if(id!=='improv' && timerId){clearInterval(timerId);timerId=null;}
+ // Cada entrada a un minijuego comienza en su pantalla de instrucciones y ajustes.
  document.body.classList.remove('game-focus');
+ if(target.classList.contains('game-screen'))target.classList.remove('started');
  void target.offsetWidth;
  target.classList.add('active');
  document.querySelectorAll('.modebtn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
@@ -190,6 +208,19 @@ function activateGameFocus(){
 const load=()=>{let d=JSON.parse(localStorage.getItem('mf_data')||'{"reaction":[],"improv":[]}');if(!Array.isArray(d.flex))d.flex=[];return d;};
 const save=d=>localStorage.setItem('mf_data',JSON.stringify(d));
 let phase='idle',timerId=null,goAt=0,delayId=null,lastReaction=null;
+function beginReaction(){
+ const screen=$('reaction');screen.classList.add('started');activateGameFocus();
+ $('stimulus').className='stimulus ready';$('stimulus').textContent='Cuando estés listo, prepara la prueba.';
+ $('reactionFeedback').textContent='Pulsa Preparar para iniciar el primer intento.';
+}
+function beginImprov(){
+ $('improv').classList.add('started');
+ startTimer();
+}
+function beginFlex(){
+ $('flex').classList.add('started');
+ startFlex();
+}
 function startReaction(){
  activateGameFocus();
  clearTimeout(delayId);phase='waiting';$('stimulus').className='stimulus ready';$('stimulus').textContent='Espera la señal…';$('startReaction').disabled=true;$('hitReaction').disabled=false;
@@ -347,7 +378,7 @@ function finishFlex(){
  $('flexRound').textContent='Partida completada';$('flexRule').textContent='¡Buen trabajo!';$('flexShape').textContent='✓';$('flexShape').style.color='#65d69a';$('flexAnswers').innerHTML='';
  $('flexFeedback').textContent='Nivel '+flexGame.levelLabel+': '+flexGame.correct+' de '+flexGame.total+' aciertos ('+accuracy+'%). Reacción media: '+average+' ms. Mejor respuesta: '+flexGame.bestReaction+' ms.';$('flexStart').disabled=false;$('flexStart').textContent='Jugar otra vez';$('flexLevel').disabled=false;
 }
-function resetFlex(){flexGame=null;$('flexLevel').disabled=false;$('flexRule').textContent='Clasifica por color';$('flexRound').textContent='Ronda 0 / 20';$('flexShape').textContent='●';$('flexShape').style.color='#5aaeff';$('flexAnswers').innerHTML='<button class="answer-btn" onclick="answerFlex(0)">Rojo</button><button class="answer-btn" onclick="answerFlex(1)">Azul</button><button class="answer-btn" onclick="answerFlex(2)">Amarillo</button><button class="answer-btn" onclick="answerFlex(3)">Verde</button>';$('flexCorrect').textContent='0';$('flexErrors').textContent='0';$('flexAccuracy').textContent='—';$('flexReaction').textContent='—';$('flexFeedback').textContent='Elige dificultad y pulsa «Comenzar». Se medirá el tiempo de cada respuesta.';$('flexStart').disabled=false;$('flexStart').textContent='Comenzar';}
+function resetFlex(){flexGame=null;$('flexLevel').disabled=false;$('flexRule').textContent='Clasifica por color';$('flexRound').textContent='Ronda 0 / '+flexLevels[$('flexLevel').value].total;$('flexShape').textContent='●';$('flexShape').style.color='#5aaeff';$('flexAnswers').innerHTML='<button class="answer-btn" onclick="answerFlex(0)">Rojo</button><button class="answer-btn" onclick="answerFlex(1)">Azul</button><button class="answer-btn" onclick="answerFlex(2)">Amarillo</button><button class="answer-btn" onclick="answerFlex(3)">Verde</button>';$('flexCorrect').textContent='0';$('flexErrors').textContent='0';$('flexAccuracy').textContent='—';$('flexReaction').textContent='—';$('flexFeedback').textContent='Elige dificultad y pulsa «Comenzar». Se medirá el tiempo de cada respuesta.';$('flexStart').disabled=false;$('flexStart').textContent='Comenzar';}
 
 function renderStats(){let d=load(),a=d.reaction.map(x=>x.ms),best=a.length?Math.min(...a):null;$('statBest').textContent=best?best+' ms':'—';$('statAttempts').textContent=a.length;$('statCreative').textContent=d.improv.length;$('statIdeas').textContent=d.improv.reduce((s,x)=>s+x.count,0);$('statFlex').textContent=(d.flex||[]).length;$('history').textContent=d.reaction.length||d.improv.length||(d.flex||[]).length?'Última actividad: '+new Date(Math.max(...[...d.reaction,...d.improv,...(d.flex||[])].map(x=>new Date(x.date).getTime()))).toLocaleString():'Todavía no hay sesiones guardadas.';}
 function exportData(){let blob=new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mental-flow-datos.json';a.click();URL.revokeObjectURL(url);}
