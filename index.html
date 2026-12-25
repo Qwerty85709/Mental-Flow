@@ -64,10 +64,20 @@ textarea:disabled{opacity:.72;background:#172536;color:#a9b8c9;cursor:not-allowe
 @media(max-width:520px){.install-box{align-items:flex-start;flex-direction:column}.install-box button{width:100%}}
 footer{max-width:980px;margin:auto;padding:0 18px 28px;color:#91a6be;font-size:.78rem;line-height:1.5}
 a{color:var(--cyan)}.hidden{display:none!important}
+/* Modo inmersivo: el minijuego se expande al ocupar la pantalla. */
+body.game-focus{overflow:hidden}
+body.game-focus>header,body.game-focus .modebar,body.game-focus>footer{display:none}
+body.game-focus>main{width:100%;max-width:none;height:100dvh;margin:0;padding:0}
+body.game-focus .view.game-screen{display:none;}
+body.game-focus .view.game-screen.active{position:fixed;inset:0;z-index:50;display:block;overflow-y:auto;overscroll-behavior:contain;padding: max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));background:radial-gradient(circle at top,#1c3857 0,#0d1726 58%);animation:gameExpand .38s cubic-bezier(.2,.8,.2,1) both}
+body.game-focus .view.game-screen.active>.card{width:100%;max-width:900px;min-height:calc(100dvh - 34px);margin:0 auto;border-radius:22px;box-shadow:0 18px 60px #0006}
+body.game-focus .view.game-screen.active>.back{position:sticky;top:0;z-index:2;margin:0 auto 10px;display:block;max-width:900px;box-shadow:0 4px 14px #0004}
+@keyframes gameExpand{from{opacity:0;transform:scale(.91) translateY(18px);border-radius:28px}to{opacity:1;transform:scale(1) translateY(0);border-radius:0}}
+@media(prefers-reduced-motion:reduce){body.game-focus .view.game-screen.active{animation:none}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">MENTAL <span>FLOW</span></div><div class="tag">Piensa · Reacciona · Improvisa</div></div><span class="pill">v0.3</span></header>
+<header><div><div class="brand">MENTAL <span>FLOW</span></div><div class="tag">Piensa · Reacciona · Improvisa</div></div><span class="pill">v0.4</span></header>
 <main>
 <nav class="modebar" aria-label="Navegación principal">
  <button class="modebtn active" data-view="home" onclick="show('home')">⌂ Inicio</button>
@@ -88,7 +98,7 @@ a{color:var(--cyan)}.hidden{display:none!important}
  </div>
 </section>
 
-<section id="reaction" class="view">
+<section id="reaction" class="view game-screen">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
  <div class="card"><span class="pill">MÓDULO 01</span><h2>Reacción visual</h2>
  <div class="howto"><div class="howto-title"><span class="howto-icon">⚡</span>Cómo jugar</div><div class="howto-steps">
@@ -102,7 +112,7 @@ a{color:var(--cyan)}.hidden{display:none!important}
  <p class="small">Último tiempo: <strong id="lastTime">—</strong> · Mejor tiempo: <strong id="bestTime">—</strong></p></div>
 </section>
 
-<section id="improv" class="view">
+<section id="improv" class="view game-screen">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
  <div class="card"><span class="pill">MÓDULO 02</span><h2>Improvisación espontánea</h2>
  <div class="howto"><div class="howto-title"><span class="howto-icon">💡</span>Cómo jugar</div><div class="howto-steps">
@@ -119,7 +129,7 @@ a{color:var(--cyan)}.hidden{display:none!important}
  </div>
 </section>
 
-<section id="flex" class="view">
+<section id="flex" class="view game-screen">
  <button class="secondary back" onclick="show('home')">← Inicio</button>
  <div class="card"><span class="pill">MÓDULO 03</span><h2>Cambio de reglas</h2>
  <div class="howto"><div class="howto-title"><span class="howto-icon">🔄</span>Cómo jugar</div><div class="howto-steps">
@@ -159,12 +169,15 @@ const $=id=>document.getElementById(id);
 function show(id){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
  const target=$(id);
- // Force a clean animation when returning to a previously visited mode.
+ const isGame=['reaction','improv','flex'].includes(id);
+ document.body.classList.toggle('game-focus',isGame);
+ // Reinicia la animación al entrar en un minijuego.
  void target.offsetWidth;
  target.classList.add('active');
  document.querySelectorAll('.modebtn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
  if(id==='stats')renderStats();
- window.scrollTo({top:0,behavior:'smooth'});
+ if(isGame){target.scrollTop=0;window.scrollTo(0,0);}
+ else window.scrollTo({top:0,behavior:'smooth'});
 }
 const load=()=>{let d=JSON.parse(localStorage.getItem('mf_data')||'{"reaction":[],"improv":[]}');if(!Array.isArray(d.flex))d.flex=[];return d;};
 const save=d=>localStorage.setItem('mf_data',JSON.stringify(d));
@@ -323,54 +336,104 @@ function resetFlex(){flexGame=null;$('flexRule').textContent='Clasifica por colo
 
 function renderStats(){let d=load(),a=d.reaction.map(x=>x.ms),best=a.length?Math.min(...a):null;$('statBest').textContent=best?best+' ms':'—';$('statAttempts').textContent=a.length;$('statCreative').textContent=d.improv.length;$('statIdeas').textContent=d.improv.reduce((s,x)=>s+x.count,0);$('statFlex').textContent=(d.flex||[]).length;$('history').textContent=d.reaction.length||d.improv.length||(d.flex||[]).length?'Última actividad: '+new Date(Math.max(...[...d.reaction,...d.improv,...(d.flex||[])].map(x=>new Date(x.date).getTime()))).toLocaleString():'Todavía no hay sesiones guardadas.';}
 function exportData(){let blob=new Blob([JSON.stringify(load(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mental-flow-datos.json';a.click();URL.revokeObjectURL(url);}
-// Instalación PWA: botón permanente con alternativa manual.
-let deferredInstallPrompt=null;
-const installBox=$('installBox'),installBtn=$('installBtn'),installHelp=$('installHelp');
-const isStandalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+// Instalación PWA: botón permanente con alternativa manual y diagnóstico básico.
+let deferredInstallPrompt = null;
+const installBox = $('installBox');
+const installBtn = $('installBtn');
+const installHelp = $('installHelp');
+const isStandalone =
+  window.matchMedia('(display-mode: standalone)').matches ||
+  window.navigator.standalone === true;
 
-function showInstallHelp(){
- let old=$('installGuide'); if(old)old.remove();
- const guide=document.createElement('div');
- guide.id='installGuide';
- guide.style.cssText='position:fixed;inset:0;z-index:9999;background:#07111ddd;display:flex;align-items:center;justify-content:center;padding:18px';
- guide.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="installGuideTitle" style="width:min(100%,440px);max-height:90vh;overflow:auto;background:#172b45;color:#f4f8ff;border:1px solid #4b7192;border-radius:18px;padding:22px;box-shadow:0 18px 60px #0009">
- <h2 id="installGuideTitle" style="margin-top:0">📲 Instalar Mental Flow</h2>
- <p style="color:#b6c7dc">Chrome no ha ofrecido la instalación automática. Puedes probar la opción manual:</p>
- <ol style="padding-left:22px;line-height:1.65">
- <li>Confirma que abriste esta página en Google Chrome, no en una pestaña de otra aplicación.</li>
- <li>Abre el menú de Chrome (⋮) y busca <b>«Añadir a pantalla principal»</b> o <b>«Instalar aplicación»</b>.</li>
- <li>Si aparece, selecciónala y confirma.</li>
- </ol>
- <div style="background:#102238;border-radius:12px;padding:12px;color:#b6c7dc;font-size:.9rem;line-height:1.5">
- <b style="color:#fff">¿Tampoco aparece?</b><br>
- Actualiza Mental Flow desde GitHub Pages y vuelve a abrirla con Internet. La instalación automática depende de que Chrome reconozca el manifiesto y el service worker. Este botón no puede forzar una instalación que el navegador no autoriza.
- </div>
- <button id="closeInstallGuide" type="button" style="margin-top:16px;width:100%">Entendido</button>
- </section>`;
- document.body.appendChild(guide);
- $('closeInstallGuide').addEventListener('click',()=>guide.remove());
- guide.addEventListener('click',e=>{if(e.target===guide)guide.remove();});
+function showInstallHelp() {
+  const old = $('installGuide');
+  if (old) old.remove();
+
+  const guide = document.createElement('div');
+  guide.id = 'installGuide';
+  guide.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#07111ddd;display:flex;align-items:center;justify-content:center;padding:18px';
+  guide.innerHTML = `
+    <section role="dialog" aria-modal="true" aria-labelledby="installGuideTitle"
+      style="width:min(100%,440px);max-height:90vh;overflow:auto;background:#172b45;color:#f4f8ff;border:1px solid #4b7192;border-radius:18px;padding:22px;box-shadow:0 18px 60px #0009">
+      <h2 id="installGuideTitle" style="margin-top:0">📲 Instalar Mental Flow</h2>
+      <p style="color:#b6c7dc">Chrome no ha ofrecido la instalación automática. Puedes probar la opción manual:</p>
+      <ol style="padding-left:22px;line-height:1.65">
+        <li>Confirma que abriste Mental Flow en Google Chrome.</li>
+        <li>Abre el menú de Chrome (⋮) y busca «Instalar aplicación» o «Añadir a pantalla principal».</li>
+        <li>Si aparece alguna de esas opciones, selecciónala y confirma.</li>
+      </ol>
+      <div style="background:#102238;border-radius:12px;padding:12px;color:#b6c7dc;font-size:.9rem;line-height:1.5">
+        <b style="color:#fff">¿Tampoco aparece?</b><br>
+        Chrome decide cuándo permite instalar una PWA. Este botón muestra los pasos, pero no puede forzar la instalación.
+      </div>
+      <button id="closeInstallGuide" type="button" style="margin-top:16px;width:100%">Entendido</button>
+    </section>`;
+  document.body.appendChild(guide);
+  $('closeInstallGuide').addEventListener('click', () => guide.remove());
+  guide.addEventListener('click', event => {
+    if (event.target === guide) guide.remove();
+  });
 }
-if(isStandalone && installBox)installBox.classList.add('hidden');
-window.addEventListener('beforeinstallprompt',event=>{
- event.preventDefault();deferredInstallPrompt=event;
- if(installBtn){installBtn.textContent='Instalar ahora';installBtn.classList.remove('hidden');}
- if(installHelp)installHelp.textContent='Pulsa para instalar Mental Flow directamente.';
+
+if (isStandalone && installBox) {
+  installBox.classList.add('hidden');
+}
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installBtn) {
+    installBtn.textContent = 'Instalar ahora';
+    installBtn.classList.remove('hidden');
+  }
+  if (installHelp) {
+    installHelp.textContent = 'Pulsa para instalar Mental Flow directamente.';
+  }
 });
-if(installBtn)installBtn.addEventListener('click',async()=>{
- if(!deferredInstallPrompt){showInstallHelp();return;}
- deferredInstallPrompt.prompt();
- const choice=await deferredInstallPrompt.userChoice;
- if(choice&&choice.outcome==='accepted'){
-  if(installHelp)installHelp.textContent='Instalación aceptada. Busca Mental Flow en tu pantalla de inicio.';
-  installBtn.textContent='Instalar solicitada';
- }
- deferredInstallPrompt=null;
+
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) {
+      showInstallHelp();
+      return;
+    }
+
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+
+    if (choice && choice.outcome === 'accepted') {
+      if (installHelp) {
+        installHelp.textContent = 'Instalación aceptada. Busca Mental Flow en tu pantalla de inicio.';
+      }
+      installBtn.textContent = 'Instalación solicitada';
+    }
+    deferredInstallPrompt = null;
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  if (installBox) installBox.classList.add('hidden');
+  if (installHelp) installHelp.textContent = 'Mental Flow está instalada en este dispositivo.';
 });
-window.addEventListener('appinstalled',()=>{
- if(installBox)installBox.classList.add('hidden');
-});
+
+async function registerMentalFlowServiceWorker() {
+  if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) {
+    return;
+  }
+
+  try {
+    await navigator.serviceWorker.register('./sw.js');
+    await navigator.serviceWorker.ready;
+  } catch (error) {
+    console.error('No se pudo registrar el service worker de Mental Flow:', error);
+    if (installHelp) {
+      installHelp.textContent =
+        'No se pudo activar el servicio de la aplicación. Comprueba que sw.js, el manifiesto y los iconos estén en la carpeta principal del proyecto.';
+    }
+  }
+}
+
 updateBest();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+registerMentalFlowServiceWorker();
 </script>
 </body></html>
