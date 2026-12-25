@@ -70,14 +70,15 @@ body.game-focus>header,body.game-focus .modebar,body.game-focus>footer{display:n
 body.game-focus>main{width:100%;max-width:none;height:100dvh;margin:0;padding:0}
 body.game-focus .view.game-screen{display:none;}
 body.game-focus .view.game-screen.active{position:fixed;inset:0;z-index:50;display:block;overflow-y:auto;overscroll-behavior:contain;padding: max(14px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));background:radial-gradient(circle at top,#1c3857 0,#0d1726 58%);animation:gameExpand .38s cubic-bezier(.2,.8,.2,1) both}
-body.game-focus .view.game-screen.active>.card{width:100%;max-width:900px;min-height:calc(100dvh - 34px);margin:0 auto;border-radius:22px;box-shadow:0 18px 60px #0006}
+body.game-focus .view.game-screen.active>.card{width:100%;max-width:900px;min-height:calc(100dvh - 34px);margin:0 auto;border-radius:22px;box-shadow:0 18px 60px #0006;animation:gameCardFocus .7s ease-out both}
+@keyframes gameCardFocus{0%{transform:scale(.97);box-shadow:0 0 0 0 #67d5ff00,0 8px 24px #0004}45%{transform:scale(1);box-shadow:0 0 0 6px #67d5ff22,0 20px 70px #0009}100%{transform:scale(1);box-shadow:0 18px 60px #0006}}
 body.game-focus .view.game-screen.active>.back{position:sticky;top:0;z-index:2;margin:0 auto 10px;display:block;max-width:900px;box-shadow:0 4px 14px #0004}
 @keyframes gameExpand{from{opacity:0;transform:scale(.91) translateY(18px);border-radius:28px}to{opacity:1;transform:scale(1) translateY(0);border-radius:0}}
-@media(prefers-reduced-motion:reduce){body.game-focus .view.game-screen.active{animation:none}}
+@media(prefers-reduced-motion:reduce){body.game-focus .view.game-screen.active,body.game-focus .view.game-screen.active>.card{animation:none}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">MENTAL <span>FLOW</span></div><div class="tag">Piensa · Reacciona · Improvisa</div></div><span class="pill">v0.5</span></header>
+<header><div><div class="brand">MENTAL <span>FLOW</span></div><div class="tag">Piensa · Reacciona · Improvisa</div></div><span class="pill">v0.6</span></header>
 <main>
 <nav class="modebar" aria-label="Navegación principal">
  <button class="modebtn active" data-view="home" onclick="show('home')">⌂ Inicio</button>
@@ -170,20 +171,27 @@ const $=id=>document.getElementById(id);
 function show(id){
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
  const target=$(id);
- const isGame=['reaction','improv','flex'].includes(id);
- document.body.classList.toggle('game-focus',isGame);
- // Reinicia la animación al entrar en un minijuego.
+ // La expansión ocurre al iniciar la actividad, no al abrir sus instrucciones.
+ document.body.classList.remove('game-focus');
  void target.offsetWidth;
  target.classList.add('active');
  document.querySelectorAll('.modebtn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
  if(id==='stats')renderStats();
- if(isGame){target.scrollTop=0;window.scrollTo(0,0);}
- else window.scrollTo({top:0,behavior:'smooth'});
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function activateGameFocus(){
+ if(document.body.classList.contains('game-focus'))return;
+ const activeGame=document.querySelector('.view.game-screen.active');
+ if(!activeGame)return;
+ document.body.classList.add('game-focus');
+ activeGame.scrollTop=0;
+ window.scrollTo(0,0);
 }
 const load=()=>{let d=JSON.parse(localStorage.getItem('mf_data')||'{"reaction":[],"improv":[]}');if(!Array.isArray(d.flex))d.flex=[];return d;};
 const save=d=>localStorage.setItem('mf_data',JSON.stringify(d));
 let phase='idle',timerId=null,goAt=0,delayId=null,lastReaction=null;
 function startReaction(){
+ activateGameFocus();
  clearTimeout(delayId);phase='waiting';$('stimulus').className='stimulus ready';$('stimulus').textContent='Espera la señal…';$('startReaction').disabled=true;$('hitReaction').disabled=false;
  const delay=1500+Math.random()*3500;
  delayId=setTimeout(()=>{if(phase!=='waiting')return;phase='go';goAt=performance.now();$('stimulus').className='stimulus go';$('stimulus').textContent='¡SEÑAL!';$('reactionFeedback').textContent='¡Ahora! Toca el botón.';},delay);
@@ -284,6 +292,7 @@ function finishImprovTimer(){
  $('improvFeedback').textContent='¡Tiempo terminado! Ya no puedes añadir ni modificar ideas. Puedes guardar tu sesión o iniciar un nuevo reto.';
 }
 function startTimer(){
+ activateGameFocus();
  if(timerId)return;
  clearInterval(timerId);remaining=60;$('ideas').disabled=false;$('ideas').focus();
  $('timer').textContent='01:00';$('timerPanel').classList.remove('finished');$('timerPanel').classList.add('running');
@@ -301,6 +310,7 @@ const flexShapes=[{name:'Círculo',glyph:'●'},{name:'Cuadrado',glyph:'■'},{n
 const flexLevels={easy:{label:'Fácil',total:15,minChange:5,maxChange:7},normal:{label:'Normal',total:20,minChange:3,maxChange:5},hard:{label:'Difícil',total:25,minChange:2,maxChange:3}};
 let flexGame=null;
 function startFlex(){
+ activateGameFocus();
  const level=$('flexLevel').value,settings=flexLevels[level];
  flexGame={level,levelLabel:settings.label,round:0,correct:0,errors:0,total:settings.total,rule:'color',nextChange:settings.minChange+Math.floor(Math.random()*(settings.maxChange-settings.minChange+1)),reactionTotal:0,reactionCount:0,bestReaction:null,startedAt:0,questionAt:0,active:false,shape:null,color:null};
  $('flexLevel').disabled=true;$('flexCorrect').textContent='0';$('flexErrors').textContent='0';$('flexAccuracy').textContent='—';$('flexReaction').textContent='—';$('flexStart').disabled=true;$('flexStart').textContent='Partida en curso';
